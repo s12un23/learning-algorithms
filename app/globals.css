@@ -1,0 +1,117 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import "katex/dist/katex.min.css";
+
+:root {
+  --bg: #f7f8fa;
+  --panel: #ffffff;
+  --border: #e6e9f0;
+  --text: #253046;
+  --muted: #5c6a86;
+  --accent: #2563eb;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-feature-settings: "cv11", "ss01", "ss02";
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Prose-like article */
+.prose-doc {
+  line-height: 1.8;
+  font-size: 16px;
+}
+.prose-doc h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-top: 0;
+  margin-bottom: 1rem;
+  color: #141c2e;
+  letter-spacing: -0.01em;
+}
+.prose-doc h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+  color: #141c2e;
+  border-bottom: 1px solid #e6e9f0;
+  padding-bottom: 0.4rem;
+}
+.prose-doc h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  color: #1e40af;
+}
+.prose-doc h4 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.35rem;
+  color: #253046;
+}
+.prose-doc p {
+  margin: 0.75rem 0;
+}
+.prose-doc ul, .prose-doc ol {
+  padding-left: 1.5rem;
+  margin: 0.75rem 0;
+}
+.prose-doc ul li { list-style: disc; margin: 0.25rem 0; }
+.prose-doc ol li { list-style: decimal; margin: 0.25rem 0; }
+.prose-doc code {
+  background: #f1f3f8;
+  color: #1e3a8a;
+  padding: 0.12rem 0.36rem;
+  border-radius: 4px;
+  font-size: 0.92em;
+  font-family: var(--font-mono, "JetBrains Mono", Consolas, monospace);
+}
+.prose-doc strong { color: #141c2e; font-weight: 600; }
+.prose-doc blockquote {
+  border-left: 3px solid #93c5fd;
+  background: #eff6ff;
+  padding: 0.6rem 1rem;
+  color: #1e40af;
+  border-radius: 0 6px 6px 0;
+  margin: 1rem 0;
+}
+.prose-doc a {
+  color: #2563eb;
+  border-bottom: 1px dashed #93c5fd;
+}
+.prose-doc table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1rem 0;
+  font-size: 0.95em;
+}
+.prose-doc th, .prose-doc td {
+  border: 1px solid #e6e9f0;
+  padding: 0.5rem 0.8rem;
+  text-align: left;
+}
+.prose-doc th {
+  background: #f1f3f8;
+  font-weight: 600;
+}
+
+/* KaTeX tune */
+.katex { font-size: 1.05em; }
+.katex-display { margin: 1rem 0; overflow-x: auto; overflow-y: hidden; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #cbd2de; border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: #9ba6bc; }
+::-webkit-scrollbar-track { background: transparent; }
