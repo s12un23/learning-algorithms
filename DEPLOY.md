@@ -1,50 +1,63 @@
-# 部署到 GitHub Pages
+# 部署指南
 
-本项目已配置好 Next.js 静态导出 + GitHub Actions，一次推送自动发布。
+本项目已配好 Next.js 静态导出 + GitHub Actions，一次推送自动发布。
 
-## 一、首次部署（5 分钟）
+## 一、首次部署（约 5 分钟）
 
-### 1. 把 `website/` 推成一个独立 Git 仓库
+### 1. 本地初始化 Git
 
 ```bash
-cd D:\Algorithms\website
+cd website
 git init
 git add .
 git commit -m "init: algorithm learning platform"
+git branch -M main
 ```
 
-> 注意：不要把 `D:\Algorithms\` 整体推上去 —— 里面的 `ppt/` 和 `extracted/` 是你的课程原件，不应泄露。
+### 2. 在 GitHub 上创建空仓库
 
-### 2. 在 GitHub 上创建新仓库
+打开 [github.com/new](https://github.com/new)：
 
-例如仓库名 `algo-learn`（随意），**可见性选 Public**（GitHub Pages 免费版只支持公开仓库）。
+- **Repository name**：任取（如 `algo-learn`、`learning-algorithms`）
+- **Public**（GitHub Pages 免费版只支持公开仓库；私有需 Pro 账号）
+- ⚠️ **下面三个选项都不要勾**：
+  - ❌ Add a README file
+  - ❌ Add .gitignore
+  - ❌ Choose a license
+
+  原因：本地已有提交，GitHub 端再初始化文件会导致首推冲突。
+
+点击 **Create repository**。
 
 ### 3. 关联并推送
 
+复制新仓库页面给出的 remote URL，然后：
+
 ```bash
-git branch -M main
-git remote add origin https://github.com/<你的用户名>/<仓库名>.git
+git remote add origin https://github.com/<用户名>/<仓库名>.git
 git push -u origin main
 ```
 
-### 4. 在 GitHub 网页启用 Pages
+> 首次 push 若要求输入凭据：Username 为 GitHub 用户名；Password 需 **Personal Access Token**（不是账户密码）。
+> 生成路径：[github.com/settings/tokens](https://github.com/settings/tokens) → Generate new token (classic) → 勾 `repo` 权限 → 复制。
 
-- 进入仓库 → `Settings` → `Pages`
-- `Build and deployment` → `Source` 选 **GitHub Actions**
+### 4. 启用 GitHub Pages
 
-### 5. 第一次构建会自动触发
+进仓库 → `Settings` → 左侧 `Pages` → **Build and deployment** → **Source** 下拉选 **GitHub Actions**。
 
-进入 `Actions` 页面能看到 `Deploy to GitHub Pages` 工作流正在跑，约 2 分钟后会发布到：
+### 5. 等待首次构建
+
+进 `Actions` 标签，能看到 `Deploy to GitHub Pages` 正在跑，约 2 分钟后发布到：
 
 ```
-https://<你的用户名>.github.io/<仓库名>/
+https://<用户名>.github.io/<仓库名>/
 ```
 
 ---
 
 ## 二、日常更新
 
-改了内容后：
+改完内容后：
 
 ```bash
 git add .
@@ -52,38 +65,64 @@ git commit -m "update: xxx"
 git push
 ```
 
-Actions 会自动重跑部署。
+Actions 自动重部署。
 
 ---
 
 ## 三、自定义域名（可选）
 
-如果你有自己的域名（如 `algo.yourname.com`）：
-
-1. 在 `website/public/` 放一个 `CNAME` 文件，里面写域名；
-2. 在域名 DNS 处添加 CNAME 记录指向 `<用户名>.github.io`；
-3. GitHub Settings → Pages → 填写 Custom domain。
+1. 在 `public/` 放 `CNAME` 文件，内容为域名，如 `algo.example.com`；
+2. 在域名 DNS 处添加 CNAME 记录，指向 `<用户名>.github.io`；
+3. Settings → Pages → Custom domain 填入域名；
+4. 如果启用自定义域名，workflow 中的 `BASE_PATH` 不再需要 —— 可改为空字符串（见下文）。
 
 ---
 
-## 四、本地构建验证
+## 四、常见问题排查
 
-部署前可本地验证构建：
+### Q1：Actions 报 `SyntaxError ... espree.cjs ... Unexpected token`
 
-```bash
-npm install
-npm run build      # 生成 out/ 目录
-# 起一个本地静态服务器查看：
-npx serve out
+这是 `actions/configure-pages` 尝试静态解析 `next.config.mjs` 时失败。本仓库已规避 —— workflow 不再传 `static_site_generator: next`，而是直接用仓库名派生 `BASE_PATH`。
+
+### Q2：页面 404 / 样式丢失
+
+基本是 `BASE_PATH` 不对。用自定义域名的请把 workflow 里的 `BASE_PATH` 改为：
+
+```yaml
+env:
+  BASE_PATH: ""
 ```
 
-如果本地构建失败，CI 也会失败 —— 先 `npm run build` 本地通过再推。
+用 GitHub 默认域名的保持 `/${{ github.event.repository.name }}` 即可。
+
+### Q3：部署后链接跳转到 localhost / 路径错误
+
+检查代码里有没有硬编码的 `http://` 链接或 `<a href="/xxx">`（应当用 `<Link href="/xxx">`，Next 会自动补 basePath）。
+
+### Q4：构建失败于依赖安装阶段
+
+Actions 用 `npm ci`，要求提交 `package-lock.json`。首次推送请确认已 `git add package-lock.json`。
 
 ---
 
-## 五、技术说明
+## 五、本地验证
 
-- `next.config.mjs` 中 `output: "export"` 把 Next.js 项目导出为纯静态 HTML/JS/CSS；
-- `BASE_PATH` 环境变量由 GitHub Actions 自动注入 `/<仓库名>`，保证资源路径正确；
-- `public/.nojekyll` 阻止 GitHub Pages 把以 `_` 开头的文件（Next.js 的 `_next/*`）误作 Jekyll 模板；
-- 所有交互可视化均为客户端组件 (`"use client"`)，静态导出后仍可交互。
+推送前建议先本地跑通：
+
+```bash
+# 模拟 GitHub Pages 的带 basePath 构建
+BASE_PATH=/learning-algorithms npm run build
+
+# 预览
+npx serve out -p 3001
+# 访问 http://localhost:3001/learning-algorithms/
+```
+
+---
+
+## 六、技术原理
+
+- `next.config.mjs` 中 `output: "export"` 让 Next.js 导出为纯静态 HTML/JS/CSS；
+- CI 注入 `BASE_PATH=/<repo-name>`，Next 会把所有 `<Link>` 与资源前缀自动加上；
+- `public/.nojekyll` 阻止 GitHub Pages 用 Jekyll 处理 `_next/*` 等下划线目录；
+- 所有可视化组件带 `"use client"`，即使静态导出后仍能交互（React 客户端渲染）。

@@ -27,18 +27,17 @@ jobs:
           node-version: "20"
           cache: "npm"
 
+      # 不传 static_site_generator，避免它静态解析 next.config.mjs
       - name: Setup Pages
-        id: pages
         uses: actions/configure-pages@v5
-        with:
-          static_site_generator: next
 
       - name: Install dependencies
         run: npm ci
 
+      # basePath 直接从仓库名派生，不依赖 configure-pages 的自动注入
       - name: Build with Next.js
         env:
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          BASE_PATH: /${{ github.event.repository.name }}
         run: npm run build
 
       - name: Upload artifact
